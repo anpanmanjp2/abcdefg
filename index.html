@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Onigiri-web</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+    <style>
+    body {
+        font-family: 'DotGothic16', 'Consolas', 'Monaco', monospace;
+        margin: 0;
+        height: 100vh;
+        width: 100vw;
+        background: linear-gradient(135deg, #111 0%, #222 100%);
+        color: #00ff00 !important;
+        position: relative;
+        overflow: hidden;
+    }
+    .loading-screen {
+        position: fixed;
+        height: 100vh;
+        background: linear-gradient(135deg, #111 0%, #222 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+    .loading-box {
+        background: #e3e9f7;
+        border: 2px solid #245edb;
+        box-shadow: 4px 4px 16px #888;
+        padding: 32px 32px 24px 32px;
+        min-width: 320px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .loading-text {
+        color: #00ff00;
+        font-size: 1.4em;
+        font-weight: bold;
+        margin-bottom: 18px;
+        letter-spacing: 2px;
+    }
+    .loading-bar {
+        width: 180px;
+        height: 12px;
+        background: #d4d0c8;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 1px 1px 4px #888 inset;
+        margin-top: 8px;
+    }
+    .loading-bar-inner {
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #245edb 0%, #7ec0ee 100%);
+        animation: loadingxp 2s linear forwards;
+    }
+    @keyframes loadingxp {
+        from { width: 0; }
+        to { width: 100%; }
+    }
+    .desktop-icons {
+        position: absolute;
+        top: 24px;
+        left: 24px;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+    .desktop-icon {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        width: 72px;
+    }
+    .desktop-icon img {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 4px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid #ccc;
+        box-shadow: 1px 1px 2px #888;
+        object-fit: contain;
+    }
+    .desktop-icon span {
+        font-size: 0.95em;
+        color: #00ff00;
+        text-shadow: 1px 1px 0 #222;
+        margin-top: 2px;
+    }
+    .xp-btn {
+        background: linear-gradient(to bottom, #222 0%, #333 100%);
+        border: 2px solid #00ff00;
+        border-radius: 2px;
+        color: #00ff00;
+        font-family: inherit;
+        font-size: 1em;
+        padding: 0.3em 1.2em;
+        margin-top: 1em;
+        cursor: pointer;
+        box-shadow: 1px 1px 0 #222;
+    }
+    .xp-btn:active {
+        background: #e3e9f7;
+    }
+    .xp-taskbar {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        width: 100vw;
+        height: 48px;
+        background: linear-gradient(to top, #222 0%, #333 100%);
+        border-top: 2px solid #00ff00;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        box-sizing: border-box;
+        z-index: 2;
+    }
+    .xp-start {
+        background: linear-gradient(to bottom, #222 0%, #333 100%);
+        border: 2px solid #00ff00;
+        border-radius: 6px;
+        width: 38px;
+        height: 38px;
+        margin-right: 16px;
+        position: relative;
+        box-shadow: 1px 1px 0 #00ff00;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+    .xp-start img {
+        width: 32px;
+        height: 32px;
+        display: block;
+        object-fit: contain;
+    }
+    .xp-taskbar-clock {
+        margin-left: auto;
+        color: #00ff00;
+        font-family: 'Consolas', monospace;
+        font-size: 1.1em;
+        padding-right: 8px;
+    }
+    .xp-dialog {
+        position: fixed;
+        left: 120px;
+        top: 80px;
+        width: 320px;
+        background: #222;
+        border: 2px solid #00ff00;
+        box-shadow: 4px 4px 12px #111;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+    }
+    .xp-dialog .xp-titlebar {
+        background: linear-gradient(to bottom, #111 0%, #222 100%);
+        color: #00ff00;
+        padding: 0.3em 0.7em;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #00ff00;
+        font-size: 1.1em;
+        font-weight: bold;
+        user-select: none;
+    }
+    .xp-dialog .title {
+        flex: 1;
+    }
+    .xp-dialog .window-btns {
+        display: flex;
+        gap: 4px;
+    }
+    .xp-dialog .window-btn.close {
+        width: 18px;
+        height: 18px;
+        border: 1px solid #888;
+        background: #e81123;
+        border-radius: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .xp-dialog .xp-content {
+        padding: 1em;
+        color: #00ff00;
+    }
+    </style>
+</head>
+<body>
+    <div id="loading-screen" class="loading-screen" style="display:none;">
+        <div class="loading-box">
+            <div class="loading-text">ようこそ</div>
+            <div class="loading-bar">
+                <div class="loading-bar-inner"></div>
+            </div>
+        </div>
+    </div>
+    <audio id="login-audio" src="https://cdn.discordapp.com/attachments/1187385738451505233/1418922856107999313/3.m4a?ex=68cfe263&is=68ce90e3&hm=1fcb6dff298cb58bc5cd512aa83a464ca3c7aff9b8ecb9c7494cd077d4f91ffe&" preload="auto"></audio>
+    <div id="login-screen" class="login-screen">
+        <div class="login-box">
+            <h2>onigiri-net logon</h2>
+            <form id="login-form">
+                <div class="login-row">
+                    <label for="login-user">username</label>
+                    <input type="text" id="login-user" autocomplete="off" required>
+                </div>
+                <div class="login-row">
+                    <label for="login-pass">password</label>
+                    <input type="password" id="login-pass" autocomplete="off" required>
+                </div>
+                <button type="submit" class="xp-btn">login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- デスクトップ画面 -->
+    <div id="desktop" style="display:none;">
+        <div class="desktop-icons">
+            <div class="desktop-icon" id="folder-app-icon">
+                <img src="https://media.discordapp.net/attachments/1187385738451505233/1418917698737406113/photo-output.png?ex=68cfdd95&is=68ce8c15&hm=cbbeff97b48722a7a8b7ff10b737517694c460f16742dcf158c9452c677cef09&=&format=webp&quality=lossless&width=680&height=680" alt="フォルダー">
+                <span>フォルダー</span>
+            </div>
+        <!-- フォルダーアプリウィンドウ -->
+        <div class="xp-dialog" id="folder-app-window" style="display:none;">
+            <div class="xp-titlebar">
+                <span class="title">folder - <span id="login-username-folder"></span></span>
+                <div class="window-btns">
+                    <div class="window-btn close" id="close-folder-app">×</div>
+                </div>
+            </div>
+            <div class="xp-content">
+                <form id="file-form" style="display:flex;flex-direction:column;gap:8px;">
+                    <input type="file" id="file-input" style="font-size:1em;">
+                    <button type="submit" class="xp-btn">送信</button>
+                </form>
+                <div id="file-list" style="margin-top:12px;font-size:0.98em;"></div>
+                <div id="file-preview" style="margin-top:16px;"></div>
+            </div>
+        </div>
+            <div class="desktop-icon" id="message-app-icon">
+                <img src="https://media.discordapp.net/attachments/1187385738451505233/1418917699165360290/photo-output.png?ex=68cfdd95&is=68ce8c15&hm=98aa701cf686481ca27ef611e2fb77f34d5d50cb25f71fca63b71547fe42bdd5&=&format=webp&quality=lossless&width=1009&height=680" alt="メッセージ">
+                <span>massage</span>
+            </div>
+        </div>
+        <!-- メッセージアプリウィンドウ -->
+        <div class="xp-dialog" id="message-app-window" style="display:none;">
+            <div class="xp-titlebar">
+                <span class="title">メッセージ - <span id="login-username"></span></span>
+                <div class="window-btns">
+                    <div class="window-btn close" id="close-message-app">×</div>
+                </div>
+            </div>
+            <div class="xp-content">
+                <div id="chat-area" style="height:120px;overflow-y:auto;background:#fff;border:1px solid #ccc;padding:6px;margin-bottom:8px;font-size:1em;"></div>
+                <form id="chat-form" style="display:flex;gap:6px;">
+                    <input type="text" id="chat-input" placeholder="メッセージを入力" style="flex:1;">
+                    <button type="submit" class="xp-btn">送信</button>
+                </form>
+            </div>
+        </div>
+        <div class="xp-taskbar">
+            <div class="xp-start">
+                <img src="https://cdn.discordapp.com/attachments/1187385738451505233/1418936369815883857/IMG_3733.jpg?ex=68cfeef9&is=68ce9d79&hm=264a4a7a8264e1f10b3083d7e0936d99058b6941bbd6af0f85f8c54a98b51170&" alt="スタート">
+            </div>
+            <div class="xp-taskbar-clock" id="xp-clock"></div>
+        </div>
+    </div>
+
+    <script>
+    // スタートボタンでログアウト確認ポップアップ
+    document.querySelector('.xp-start').addEventListener('click', function() {
+        if (confirm('ログアウトしますか？')) {
+            localStorage.removeItem('xp_current_user');
+            // 画面リセット
+            document.getElementById('desktop').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+        }
+    });
+    // フォルダーアプリのダブルクリックでウィンドウ表示
+    document.getElementById("folder-app-icon").addEventListener("dblclick", function() {
+        document.getElementById("folder-app-window").style.display = "block";
+        document.getElementById("login-username-folder").textContent = currentUser;
+    });
+    // 閉じるボタン
+    document.getElementById("close-folder-app").addEventListener("click", function() {
+        document.getElementById("folder-app-window").style.display = "none";
+    });
+    // サーバー連携ファイル送信＆閲覧機能
+    const fileForm = document.getElementById("file-form");
+    const fileInput = document.getElementById("file-input");
+    const fileList = document.getElementById("file-list");
+    const filePreview = document.getElementById("file-preview");
+    const API_URL = "http://localhost:3000";
+
+    // ファイル送信
+    fileForm.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        if (fileInput.files.length > 0) {
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            await fetch(API_URL + "/upload", {
+                method: "POST",
+                body: formData
+            });
+            fileInput.value = "";
+            await renderFileList();
+        }
+    });
+
+    // ファイル一覧取得＆表示
+    async function renderFileList() {
+        fileList.innerHTML = "";
+        filePreview.innerHTML = "";
+        const res = await fetch(API_URL + "/files");
+        const files = await res.json();
+        files.forEach(item => {
+            const div = document.createElement("div");
+            div.textContent = `送信: ${item.originalname}`;
+            div.style.cursor = "pointer";
+            div.style.textDecoration = "underline";
+            div.addEventListener("click", function() {
+                previewFile(item);
+            });
+            fileList.appendChild(div);
+        });
+    }
+
+    // ファイルプレビュー
+    async function previewFile(item) {
+        filePreview.innerHTML = "";
+        const res = await fetch(API_URL + "/files/" + item.filename);
+        const blob = await res.blob();
+        if (blob.type.startsWith("image/")) {
+            const img = document.createElement("img");
+            img.style.maxWidth = "220px";
+            img.style.maxHeight = "220px";
+            img.style.border = "1px solid #ccc";
+            img.style.background = "#fff";
+            img.style.margin = "8px 0";
+            img.src = URL.createObjectURL(blob);
+            filePreview.appendChild(img);
+        } else if (blob.type.startsWith("text/")) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const pre = document.createElement("pre");
+                pre.textContent = e.target.result;
+                pre.style.background = "#fff";
+                pre.style.border = "1px solid #ccc";
+                pre.style.padding = "8px";
+                pre.style.maxHeight = "220px";
+                pre.style.overflowY = "auto";
+                filePreview.appendChild(pre);
+            };
+            reader.readAsText(blob);
+        } else {
+            const info = document.createElement("div");
+            info.textContent = "プレビューできません: " + item.originalname;
+            filePreview.appendChild(info);
+        }
+    }
+
+    // フォルダーアプリウィンドウ表示時に一覧取得
+    document.getElementById("folder-app-icon").addEventListener("dblclick", async function() {
+        document.getElementById("folder-app-window").style.display = "block";
+        document.getElementById("login-username-folder").textContent = currentUser;
+        await renderFileList();
+    });
+    // XP風ログイン認証
+    const users = [
+        { user: "onigiri", pass: "1111" },
+        { user: "danbo", pass: "1112" },
+        { user: "tenp", pass: "4545" },
+        { user: "chiku", pass: "1211" },
+        { user: "neetai", pass: "1121" }
+    ];
+    let currentUser = "";
+    // ページロード時にlocalStorageからログイン状態復元
+    window.addEventListener("DOMContentLoaded", function() {
+        const savedUser = localStorage.getItem("xp_current_user");
+        if (savedUser) {
+            currentUser = savedUser;
+            document.getElementById("login-screen").style.display = "none";
+            document.getElementById("loading-screen").style.display = "none";
+            document.getElementById("desktop").style.display = "block";
+            document.getElementById("login-username").textContent = currentUser;
+        }
+    });
+    const loginForm = document.getElementById("login-form");
+    loginForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+        const username = document.getElementById("login-user").value;
+        const password = document.getElementById("login-pass").value;
+        const found = users.find(u => u.user === username && u.pass === password);
+        if (found) {
+            currentUser = username;
+            localStorage.setItem("xp_current_user", currentUser);
+            document.getElementById("login-screen").style.display = "none";
+            document.getElementById("loading-screen").style.display = "flex";
+            document.getElementById("login-audio").play();
+            setTimeout(() => {
+                document.getElementById("loading-screen").style.display = "none";
+                document.getElementById("desktop").style.display = "block";
+                document.getElementById("login-username").textContent = currentUser;
+            }, 2000);
+        } else {
+            alert("ユーザー名またはパスワードが違います");
+        }
+    });
+
+    // メッセージアプリのダブルクリックでウィンドウ表示
+    document.getElementById("message-app-icon").addEventListener("dblclick", function() {
+        document.getElementById("message-app-window").style.display = "block";
+    });
+    // 閉じるボタン
+    document.getElementById("close-message-app").addEventListener("click", function() {
+        document.getElementById("message-app-window").style.display = "none";
+    });
+    // サーバー連携チャット機能
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const chatArea = document.getElementById("chat-area");
+    // メッセージ送信
+    chatForm.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const msg = chatInput.value.trim();
+        if (msg) {
+            await fetch(API_URL + "/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user: currentUser, message: msg })
+            });
+            chatInput.value = "";
+            await renderChat();
+        }
+    });
+
+    // メッセージ履歴取得＆表示
+    async function renderChat() {
+        chatArea.innerHTML = "";
+        const res = await fetch(API_URL + "/chat");
+        const messages = await res.json();
+        messages.forEach(item => {
+            const div = document.createElement("div");
+            div.textContent = `${item.user}: ${item.message}`;
+            chatArea.appendChild(div);
+        });
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    // メッセージアプリウィンドウ表示時に履歴取得
+    document.getElementById("message-app-icon").addEventListener("dblclick", async function() {
+        document.getElementById("message-app-window").style.display = "block";
+        await renderChat();
+    });
+
+    // XP風時計
+    function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById("xp-clock").textContent = `${hh}:${mm}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+    </script>
+</body>
+</html>
